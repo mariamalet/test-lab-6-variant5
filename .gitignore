@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+.venv/
+*.sqlite3
+*.db
