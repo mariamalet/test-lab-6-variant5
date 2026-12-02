@@ -9,7 +9,11 @@ from .models import (
     EvaluationRecord,
     Reason,
 )
-from .repository import ApplicationRepository, InMemoryApplicationRepository
+from .repository import (
+    ApplicationRepository,
+    InMemoryApplicationRepository,
+    SqliteApplicationRepository,
+)
 from .service import ApplicationService
 
 __all__ = [
@@ -26,5 +30,6 @@ __all__ = [
     "InMemoryApplicationRepository",
     "InvalidCreditResponseError",
     "Reason",
+    "SqliteApplicationRepository",
     "create_server",
 ]
