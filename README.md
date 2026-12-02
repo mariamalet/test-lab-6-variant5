@@ -133,3 +133,13 @@ curl -X POST localhost:8080/applications/evaluate \
 
 - [Red — системные сценарии](https://github.com/mariamalet/test-lab-6-variant5/commit/bcc963b4d411bf3a1396a5b788a40a764d623eeb)
 - [Green — SQLite и сборка приложения](https://github.com/mariamalet/test-lab-6-variant5/commit/9c5240b5bbd2a40b5071cfc3d880136521e0d86b)
+
+## Pull requests и итоговый коммит
+
+| PR | Автор | Что сделано |
+| --- | --- | --- |
+| [PR 1](https://github.com/mariamalet/test-lab-6-variant5/pull/1) | Малецкая Мария | правила оценки (U1–U4), клиент и контракт Credit Score Service (C1–C4) |
+| [PR 2](https://github.com/mariamalet/test-lab-6-variant5/pull/2) | Мороз Артём | сервис оценки и HTTP API (A1–A4) |
+| [PR 3](https://github.com/mariamalet/test-lab-6-variant5/pull/3) | Тинякова Мирослава | хранение в SQLite, сборка приложения, системные сценарии (S1–S4) |
+
+Итоговый коммит с реализацией: [`d54184a523c99940d0637585432f6ff98d869507`](https://github.com/mariamalet/test-lab-6-variant5/commit/d54184a523c99940d0637585432f6ff98d869507) — слияние PR 3, на нём проходят все 29 тестов.
