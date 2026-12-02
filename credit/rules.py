@@ -1,4 +1,4 @@
-from .models import Reason
+from .models import Application, CreditReport, Reason
 
 MIN_AGE = 21
 MAX_AGE = 65
@@ -34,3 +34,13 @@ def check_credit(credit_score: int, has_overdue_debt: bool) -> list[Reason]:
     if has_overdue_debt:
         reasons.append(Reason.OVERDUE_DEBT)
     return reasons
+
+
+def collect_reasons(application: Application, report: CreditReport) -> tuple[Reason, ...]:
+    """Run every rule and return all rejection reasons in a fixed order."""
+    return (
+        *check_age(application.age),
+        *check_income(application.monthly_income),
+        *check_amount(application.amount, application.monthly_income),
+        *check_credit(report.credit_score, report.has_overdue_debt),
+    )
