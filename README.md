@@ -65,6 +65,38 @@ Credit Score Service вызывается для каждой корректно
 
 Сервер создаётся функцией `credit.create_server(service, host, port)`. `ApplicationService(credit_client, repository)` получает отчёт кредитного сервиса, применяет правила и сохраняет `EvaluationRecord` (заявка, кредитные данные, решение) через `ApplicationRepository`.
 
+## Запуск сервиса
+
+```bash
+CREDIT_SERVICE_URL=http://localhost:9000 DB_PATH=credit.sqlite3 python -m credit.app
+```
+
+| Переменная | По умолчанию | Назначение |
+| --- | --- | --- |
+| `CREDIT_SERVICE_URL` | обязательна | адрес Credit Score Service |
+| `DB_PATH` | `credit.sqlite3` | файл SQLite |
+| `HOST`, `PORT` | `127.0.0.1`, `8080` | адрес HTTP API |
+| `CREDIT_TIMEOUT` | `2.0` | таймаут запроса к Credit Score Service, секунды |
+
+Пример запроса:
+
+```bash
+curl -X POST localhost:8080/applications/evaluate \
+  -H 'Content-Type: application/json' \
+  -d '{"applicantId": "user-123", "age": 30, "monthlyIncome": 50000, "amount": 300000}'
+```
+
+Каждая оценённая заявка сохраняется в таблицу `evaluations`: данные заявки, `credit_score`, `has_overdue_debt`, `decision` и `reasons` (JSON-массив). При ответе 503 ничего не сохраняется.
+
+## Границы тестов
+
+| Вид | Что настоящее | Что заменено |
+| --- | --- | --- |
+| Unit (`test_rules.py`) | функции правил | всё остальное не участвует |
+| Contract (`test_contract.py`) | `HttpCreditScoreClient`, HTTP | Credit Score Service — HTTP-заглушка `StubCreditServer` |
+| API (`test_api.py`) | HTTP-сервер, `ApplicationService`, правила, HTTP-клиент | Credit Score Service — заглушка, хранилище — в памяти |
+| System (`test_system.py`) | собранное приложение `CreditApp`, SQLite-файл, перезапуск | только Credit Score Service — заглушка |
+
 ## Тесты PR 1
 
 [PR 1 — правила оценки и контракт Credit Score Service](https://github.com/mariamalet/test-lab-6-variant5/pull/1) · автор: Малецкая Мария
@@ -90,3 +122,14 @@ Credit Score Service вызывается для каждой корректно
 - [Red — API](https://github.com/mariamalet/test-lab-6-variant5/commit/4c10e74e683bcf1df5da7f55861330cdbc7c4ae4)
 - [Green — API](https://github.com/mariamalet/test-lab-6-variant5/commit/b42646fea4bb04e8256b8d4dd575696a7f4945b7)
 - [Refactor — сбор причин в модуле правил](https://github.com/mariamalet/test-lab-6-variant5/commit/4b12d7e422c6b75fc2ac1743ce2e013d54819be0)
+
+## Тесты PR 3
+
+[PR 3 — хранение в SQLite и системные сценарии](https://github.com/mariamalet/test-lab-6-variant5/pull/3) · автор: Тинякова Мирослава
+
+| Сценарии | Файл | Что проверяется |
+| --- | --- | --- |
+| S1–S4 | `tests/test_system.py` | Одобрение и сохранение заявки с кредитными данными, отказ из-за просрочки с причиной в БД, все пять причин в ответе и в БД, одинаковое решение для повторной заявки в том числе после перезапуска с той же БД; при недоступном внешнем сервисе в БД ничего нет; чтение настроек из окружения. Собранное приложение и SQLite-файл, Credit Score Service — HTTP-заглушка. |
+
+- [Red — системные сценарии](https://github.com/mariamalet/test-lab-6-variant5/commit/bcc963b4d411bf3a1396a5b788a40a764d623eeb)
+- [Green — SQLite и сборка приложения](https://github.com/mariamalet/test-lab-6-variant5/commit/9c5240b5bbd2a40b5071cfc3d880136521e0d86b)
