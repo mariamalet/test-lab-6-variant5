@@ -25,3 +25,16 @@ class InMemoryApplicationRepository:
     def list_records(self) -> list[EvaluationRecord]:
         with self._lock:
             return list(self._records)
+
+
+class SqliteApplicationRepository:
+    """Stores evaluated applications in the evaluations table of a SQLite file."""
+
+    def __init__(self, path: str) -> None:
+        self._path = path
+
+    def save(self, record: EvaluationRecord) -> None:
+        raise NotImplementedError
+
+    def list_records(self) -> list[EvaluationRecord]:
+        raise NotImplementedError
