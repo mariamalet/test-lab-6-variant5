@@ -35,3 +35,10 @@ class CreditReport:
 class Evaluation:
     decision: Decision
     reasons: tuple[Reason, ...]
+
+
+@dataclass(frozen=True)
+class EvaluationRecord:
+    application: Application
+    report: CreditReport
+    evaluation: Evaluation
