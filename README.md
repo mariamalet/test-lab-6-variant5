@@ -44,6 +44,27 @@ Accept: application/json
 
 Клиент — `HttpCreditScoreClient` в `credit/credit_client.py`. В тестах вместо настоящего сервиса поднимается HTTP-заглушка `tests/stubs.py:StubCreditServer`: она записывает входящие запросы и отвечает заданным телом, кодом или задержкой.
 
+## HTTP API
+
+```
+POST /applications/evaluate
+Content-Type: application/json
+
+{"applicantId": "user-123", "age": 30, "monthlyIncome": 50000, "amount": 300000}
+```
+
+| Ответ | Когда |
+| --- | --- |
+| `200 {"decision": "APPROVED", "reasons": []}` | все правила пройдены |
+| `200 {"decision": "REJECTED", "reasons": ["OVERDUE_DEBT"]}` | хотя бы одно правило не пройдено; перечисляются все причины в порядке: возраст, доход, сумма, рейтинг, просрочка |
+| `400 {"error": "INVALID_REQUEST", "message": "..."}` | тело не JSON-объект, `applicantId` пустой или не строка, числа не целые |
+| `503 {"error": "CREDIT_SERVICE_UNAVAILABLE"}` | Credit Score Service не ответил, ответил ошибкой или некорректными данными; решение не выносится и не сохраняется |
+| `404 {"error": "NOT_FOUND"}` | другой путь |
+
+Credit Score Service вызывается для каждой корректной заявки, даже если локальные правила уже дали отказ, — чтобы в ответе были все причины.
+
+Сервер создаётся функцией `credit.create_server(service, host, port)`. `ApplicationService(credit_client, repository)` получает отчёт кредитного сервиса, применяет правила и сохраняет `EvaluationRecord` (заявка, кредитные данные, решение) через `ApplicationRepository`.
+
 ## Тесты PR 1
 
 [PR 1 — правила оценки и контракт Credit Score Service](https://github.com/mariamalet/test-lab-6-variant5/pull/1) · автор: Малецкая Мария
@@ -57,3 +78,15 @@ Accept: application/json
 - [Green — правила](https://github.com/mariamalet/test-lab-6-variant5/commit/05e9498b1b3ff22516f24c02a2e768c1accf1706)
 - [Red — контракт](https://github.com/mariamalet/test-lab-6-variant5/commit/76b07bbbb66f790cad777efee16f2d42315637ae)
 - [Green — HTTP-клиент](https://github.com/mariamalet/test-lab-6-variant5/commit/27675884f6d4767481eb0a8ffcc7e39b8de99f72)
+
+## Тесты PR 2
+
+[PR 2 — оценка заявки через HTTP API](https://github.com/mariamalet/test-lab-6-variant5/pull/2) · автор: Мороз Артём
+
+| Сценарии | Файл | Что проверяется |
+| --- | --- | --- |
+| A1–A4 | `tests/test_api.py` | Одобрение на границах и сохранение записи, 503 при таймауте/ошибке/чужом отчёте без сохранения, отказ из-за просрочки, все пять причин в порядке; 400 на некорректные заявки без обращения к внешнему сервису, 404 на чужой путь. Настоящий HTTP-сервер, сервис и клиент; Credit Score Service — HTTP-заглушка, хранилище — в памяти. |
+
+- [Red — API](https://github.com/mariamalet/test-lab-6-variant5/commit/4c10e74e683bcf1df5da7f55861330cdbc7c4ae4)
+- [Green — API](https://github.com/mariamalet/test-lab-6-variant5/commit/b42646fea4bb04e8256b8d4dd575696a7f4945b7)
+- [Refactor — сбор причин в модуле правил](https://github.com/mariamalet/test-lab-6-variant5/commit/4b12d7e422c6b75fc2ac1743ce2e013d54819be0)
