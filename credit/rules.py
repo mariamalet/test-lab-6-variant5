@@ -8,16 +8,29 @@ MIN_CREDIT_SCORE = 600
 
 
 def check_age(age: int) -> list[Reason]:
-    raise NotImplementedError
+    if not MIN_AGE <= age <= MAX_AGE:
+        return [Reason.AGE_OUT_OF_RANGE]
+    return []
 
 
 def check_income(monthly_income: int) -> list[Reason]:
-    raise NotImplementedError
+    if monthly_income < MIN_MONTHLY_INCOME:
+        return [Reason.INCOME_TOO_LOW]
+    return []
 
 
 def check_amount(amount: int, monthly_income: int) -> list[Reason]:
-    raise NotImplementedError
+    if amount <= 0:
+        return [Reason.INVALID_AMOUNT]
+    if amount > monthly_income * MAX_AMOUNT_TO_INCOME:
+        return [Reason.AMOUNT_TOO_HIGH]
+    return []
 
 
 def check_credit(credit_score: int, has_overdue_debt: bool) -> list[Reason]:
-    raise NotImplementedError
+    reasons = []
+    if credit_score < MIN_CREDIT_SCORE:
+        reasons.append(Reason.LOW_CREDIT_SCORE)
+    if has_overdue_debt:
+        reasons.append(Reason.OVERDUE_DEBT)
+    return reasons
