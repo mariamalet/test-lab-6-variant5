@@ -1,3 +1,4 @@
+from threading import Lock
 from typing import Protocol
 
 from .models import EvaluationRecord
@@ -13,8 +14,14 @@ class ApplicationRepository(Protocol):
 
 
 class InMemoryApplicationRepository:
+    def __init__(self) -> None:
+        self._records: list[EvaluationRecord] = []
+        self._lock = Lock()
+
     def save(self, record: EvaluationRecord) -> None:
-        raise NotImplementedError
+        with self._lock:
+            self._records.append(record)
 
     def list_records(self) -> list[EvaluationRecord]:
-        raise NotImplementedError
+        with self._lock:
+            return list(self._records)
